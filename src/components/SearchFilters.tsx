@@ -90,7 +90,7 @@ export function SearchFilters({ searchParams, onSearchChange }: SearchFiltersPro
       <div className="flex space-x-3">
         <button
           onClick={handleSearch}
-          className="px-4 py-2 bg-primary-600 text-white rounded-lg font-medium hover:bg-primary-700 transition-colors text-sm"
+          className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg font-medium hover:bg-gray-200 transition-colors text-sm"
         >
           Search
         </button>

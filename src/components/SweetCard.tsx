@@ -6,9 +6,10 @@ import { useAuth } from '../contexts/AuthContext';
 interface SweetCardProps {
   sweet: Sweet;
   onPurchase: (id: string, quantity: number) => void;
+  onDelete?: (id: string) => void;
 }
 
-export function SweetCard({ sweet, onPurchase }: SweetCardProps) {
+export function SweetCard({ sweet, onPurchase, onDelete }: SweetCardProps) {
   const [purchaseQuantity, setPurchaseQuantity] = useState(1);
   const { isAdmin } = useAuth();
 
@@ -16,6 +17,12 @@ export function SweetCard({ sweet, onPurchase }: SweetCardProps) {
     if (purchaseQuantity > 0 && purchaseQuantity <= sweet.quantity) {
       onPurchase(sweet.id, purchaseQuantity);
       setPurchaseQuantity(1);
+    }
+  };
+
+  const handleDelete = () => {
+    if (onDelete && window.confirm(`Are you sure you want to delete "${sweet.name}"? This action cannot be undone.`)) {
+      onDelete(sweet.id);
     }
   };
 
@@ -45,20 +52,29 @@ export function SweetCard({ sweet, onPurchase }: SweetCardProps) {
       <div className="p-5 space-y-3">
         <div>
           <h3 className="text-lg font-semibold text-gray-900 mb-1">{sweet.name}</h3>
-          <p className="text-2xl font-bold text-primary-600">${Number(sweet.price).toFixed(2)}</p>
+          <p className="text-2xl font-bold text-gray-900">${Number(sweet.price).toFixed(2)}</p>
         </div>
         
         <div className="flex items-center justify-between text-sm text-gray-600">
           <span>Stock: {sweet.quantity}</span>
-          {isAdmin && (
+        </div>
+
+        {isAdmin && (
+          <div className="space-y-2">
             <Link
               to={`/sweets/${sweet.id}/edit`}
-              className="text-primary-600 hover:text-primary-700 font-medium"
+              className="block w-full bg-gray-100 text-gray-700 py-2 px-4 rounded-lg font-medium hover:bg-gray-200 transition-colors text-center text-sm"
             >
               Edit
             </Link>
-          )}
-        </div>
+            <button
+              onClick={handleDelete}
+              className="w-full bg-red-50 text-red-600 py-2 px-4 rounded-lg font-medium hover:bg-red-100 transition-colors text-sm border border-red-200"
+            >
+              Delete
+            </button>
+          </div>
+        )}
 
         {!isAdmin && sweet.quantity > 0 && (
           <div className="space-y-2 pt-2">
@@ -86,7 +102,7 @@ export function SweetCard({ sweet, onPurchase }: SweetCardProps) {
             </div>
             <button
               onClick={handlePurchase}
-              className="w-full bg-primary-600 text-white py-2 px-4 rounded-lg font-medium hover:bg-primary-700 transition-colors"
+              className="w-full bg-gray-900 text-white py-2 px-4 rounded-lg font-medium hover:bg-gray-800 transition-colors"
             >
               Purchase
             </button>

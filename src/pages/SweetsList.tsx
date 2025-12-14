@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
 import { apiService } from '../services/api';
 import type { Sweet, SearchParams } from '../types';
 import { SearchFilters } from '../components/SearchFilters.tsx';
@@ -42,6 +41,15 @@ export function SweetsList() {
     }
   };
 
+  const handleDelete = async (id: string) => {
+    try {
+      await apiService.deleteSweet(id);
+      loadSweets();
+    } catch (err: any) {
+      alert(err.response?.data?.message || 'Failed to delete sweet');
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
@@ -79,6 +87,7 @@ export function SweetsList() {
               key={sweet.id}
               sweet={sweet}
               onPurchase={handlePurchase}
+              onDelete={handleDelete}
             />
           ))}
         </div>

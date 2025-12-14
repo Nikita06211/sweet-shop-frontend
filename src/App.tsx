@@ -6,6 +6,7 @@ import { Login } from './pages/Login';
 import { Register } from './pages/Register';
 import { SweetsList } from './pages/SweetsList';
 import { AddSweet } from './pages/AddSweet';
+import { EditSweet } from './pages/EditSweet';
 
 function AppRoutes() {
   const { isAuthenticated } = useAuth();
@@ -36,6 +37,16 @@ function AppRoutes() {
           <ProtectedRoute requireAdmin>
             <Layout>
               <AddSweet />
+            </Layout>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/sweets/:id/edit"
+        element={
+          <ProtectedRoute requireAdmin>
+            <Layout>
+              <EditSweet />
             </Layout>
           </ProtectedRoute>
         }
