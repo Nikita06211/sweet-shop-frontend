@@ -45,7 +45,7 @@ export function SweetCard({ sweet, onPurchase }: SweetCardProps) {
       <div className="p-5 space-y-3">
         <div>
           <h3 className="text-lg font-semibold text-gray-900 mb-1">{sweet.name}</h3>
-          <p className="text-2xl font-bold text-primary-600">${sweet.price.toFixed(2)}</p>
+          <p className="text-2xl font-bold text-primary-600">${Number(sweet.price).toFixed(2)}</p>
         </div>
         
         <div className="flex items-center justify-between text-sm text-gray-600">

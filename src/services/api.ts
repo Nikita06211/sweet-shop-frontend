@@ -1,5 +1,5 @@
-import axios, { AxiosInstance, AxiosError } from 'axios';
-import { config } from '../config/env';
+import axios from 'axios';
+import type { AxiosInstance, AxiosError } from 'axios';
 import type { 
   AuthResponse, 
   Sweet, 
@@ -13,7 +13,7 @@ class ApiService {
 
   constructor() {
     this.api = axios.create({
-      baseURL: config.apiBaseUrl,
+      baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001/api',
       headers: {
         'Content-Type': 'application/json',
       },
@@ -62,7 +62,11 @@ class ApiService {
   // Sweets endpoints
   async getSweets(): Promise<Sweet[]> {
     const response = await this.api.get<SweetsResponse>('/sweets');
-    return response.data.data.sweets;
+    return response.data.data.sweets.map(sweet => ({
+      ...sweet,
+      price: Number(sweet.price),
+      quantity: Number(sweet.quantity),
+    }));
   }
 
   async searchSweets(params: SearchParams): Promise<Sweet[]> {
@@ -75,12 +79,21 @@ class ApiService {
     const response = await this.api.get<SweetsResponse>(
       `/sweets/search?${queryParams.toString()}`
     );
-    return response.data.data.sweets;
+    return response.data.data.sweets.map(sweet => ({
+      ...sweet,
+      price: Number(sweet.price),
+      quantity: Number(sweet.quantity),
+    }));
   }
 
   async getSweet(id: string): Promise<Sweet> {
     const response = await this.api.get<SweetResponse>(`/sweets/${id}`);
-    return response.data.data.sweet;
+    const sweet = response.data.data.sweet;
+    return {
+      ...sweet,
+      price: Number(sweet.price),
+      quantity: Number(sweet.quantity),
+    };
   }
 
   async createSweet(sweet: Omit<Sweet, 'id' | 'createdAt' | 'updatedAt'>): Promise<Sweet> {
@@ -104,14 +117,24 @@ class ApiService {
     const response = await this.api.post<SweetResponse>(`/sweets/${id}/purchase`, {
       quantity,
     });
-    return response.data.data.sweet;
+    const sweet = response.data.data.sweet;
+    return {
+      ...sweet,
+      price: Number(sweet.price),
+      quantity: Number(sweet.quantity),
+    };
   }
 
   async restockSweet(id: string, quantity: number): Promise<Sweet> {
     const response = await this.api.post<SweetResponse>(`/sweets/${id}/restock`, {
       quantity,
     });
-    return response.data.data.sweet;
+    const sweet = response.data.data.sweet;
+    return {
+      ...sweet,
+      price: Number(sweet.price),
+      quantity: Number(sweet.quantity),
+    };
   }
 }
 
