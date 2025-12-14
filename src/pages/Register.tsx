@@ -7,7 +7,7 @@ export function Register() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const { register } = useAuth();
+  const { register, login } = useAuth();
   const navigate = useNavigate();
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -20,6 +20,20 @@ export function Register() {
       navigate('/');
     } catch (err: any) {
       setError(err.response?.data?.message || 'Registration failed. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDemoLogin = async (demoEmail: string, demoPassword: string) => {
+    setError('');
+    setLoading(true);
+
+    try {
+      await login(demoEmail, demoPassword);
+      navigate('/');
+    } catch (err: any) {
+      setError(err.response?.data?.message || 'Demo login failed. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -82,9 +96,37 @@ export function Register() {
             {loading ? 'Creating account...' : 'Create account'}
           </button>
 
+          <div className="relative">
+            <div className="absolute inset-0 flex items-center">
+              <div className="w-full border-t border-gray-200"></div>
+            </div>
+            <div className="relative flex justify-center text-sm">
+              <span className="px-2 bg-white text-gray-500">Or try demo accounts</span>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <button
+              type="button"
+              onClick={() => handleDemoLogin('nikita@gmail.com', 'Nikita@123')}
+              disabled={loading}
+              className="px-4 py-2.5 bg-gray-100 text-gray-700 rounded-lg font-medium hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-sm"
+            >
+              Demo User
+            </button>
+            <button
+              type="button"
+              onClick={() => handleDemoLogin('admin@demo.com', 'Admin@123')}
+              disabled={loading}
+              className="px-4 py-2.5 bg-gray-100 text-gray-700 rounded-lg font-medium hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-sm"
+            >
+              Demo Admin
+            </button>
+          </div>
+
           <p className="text-center text-sm text-gray-600">
             Already have an account?{' '}
-            <Link to="/login" className="text-primary-600 hover:text-primary-700 font-medium">
+            <Link to="/login" className="text-gray-600 hover:text-gray-900 font-medium">
               Sign in
             </Link>
           </p>
