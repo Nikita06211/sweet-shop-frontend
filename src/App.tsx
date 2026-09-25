@@ -7,6 +7,7 @@ import { Register } from './pages/Register';
 import { SweetsList } from './pages/SweetsList';
 import { AddSweet } from './pages/AddSweet';
 import { EditSweet } from './pages/EditSweet';
+import { Favourites } from './pages/Favourites';
 
 function AppRoutes() {
   const { isAuthenticated } = useAuth();
@@ -27,6 +28,16 @@ function AppRoutes() {
           <ProtectedRoute>
             <Layout>
               <SweetsList />
+            </Layout>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/favourites"
+        element={
+          <ProtectedRoute>
+            <Layout>
+              <Favourites />
             </Layout>
           </ProtectedRoute>
         }

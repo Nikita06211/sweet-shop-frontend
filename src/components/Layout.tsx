@@ -30,6 +30,12 @@ export function Layout({ children }: LayoutProps) {
                 >
                   Sweets
                 </Link>
+                <Link
+                  to="/favourites"
+                  className="text-gray-700 hover:text-primary-600 transition-colors font-medium"
+                >
+                  Favourites
+                </Link>
                 {isAdmin && (
                   <Link
                     to="/sweets/new"
