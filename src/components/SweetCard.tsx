@@ -2,19 +2,22 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { Sweet } from '../types';
 import { useAuth } from '../contexts/AuthContext';
+import { useFavourites } from '../contexts/favouritesState';
 
 interface SweetCardProps {
   sweet: Sweet;
-  onPurchase: (id: string, quantity: number) => void;
+  onPurchase?: (id: string, quantity: number) => void;
   onDelete?: (id: string) => void;
 }
 
 export function SweetCard({ sweet, onPurchase, onDelete }: SweetCardProps) {
   const [purchaseQuantity, setPurchaseQuantity] = useState(1);
   const { isAdmin } = useAuth();
+  const { favourites, dispatch } = useFavourites();
+  const isFavourite = favourites.some((saved) => saved.id === sweet.id);
 
   const handlePurchase = () => {
-    if (purchaseQuantity > 0 && purchaseQuantity <= sweet.quantity) {
+    if (onPurchase && purchaseQuantity > 0 && purchaseQuantity <= sweet.quantity) {
       onPurchase(sweet.id, purchaseQuantity);
       setPurchaseQuantity(1);
     }
@@ -47,6 +50,20 @@ export function SweetCard({ sweet, onPurchase, onDelete }: SweetCardProps) {
             {sweet.category}
           </span>
         </div>
+        <button
+          type="button"
+          aria-label={`${isFavourite ? 'Remove' : 'Add'} ${sweet.name} ${isFavourite ? 'from' : 'to'} favourites`}
+          aria-pressed={isFavourite}
+          onClick={(e) => {
+            e.stopPropagation();
+            dispatch(isFavourite
+              ? { type: 'REMOVE_FAVOURITE', id: sweet.id }
+              : { type: 'ADD_FAVOURITE', sweet });
+          }}
+          className="absolute top-3 left-3 px-3 py-1 rounded-full bg-white/90 text-red-600 font-medium shadow-sm hover:bg-white"
+        >
+          {isFavourite ? '♥ Saved' : '♡ Save'}
+        </button>
       </div>
       
       <div className="p-5 space-y-3">
@@ -76,7 +93,7 @@ export function SweetCard({ sweet, onPurchase, onDelete }: SweetCardProps) {
           </div>
         )}
 
-        {!isAdmin && sweet.quantity > 0 && (
+        {!isAdmin && onPurchase && sweet.quantity > 0 && (
           <div className="space-y-2 pt-2">
             <div className="flex items-center space-x-2">
               <button
